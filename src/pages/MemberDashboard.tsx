@@ -2,16 +2,19 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import Header from "../components/Header";
 import PlansSection from "../components/PlansSection";
-import { 
-  Timestamp, 
-  doc, 
-  updateDoc, 
-  collection, 
-  query, 
-  orderBy, 
+import InvoiceSection from "../components/member/InvoiceSection";
+import DietPlanSection from "../components/member/DietPlanSection";
+import NotificationCenter from "../components/member/NotificationCenter";
+import {
+  Timestamp,
+  doc,
+  updateDoc,
+  collection,
+  query,
+  orderBy,
   getDocs,
-  limit 
-} from "firebase/firestore"; 
+  limit
+} from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 // Define Payment Type
@@ -26,7 +29,7 @@ interface PaymentRecord {
 
 export default function MemberDashboard() {
   const { user, userProfile } = useAuth();
-  
+
   // State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -90,7 +93,7 @@ export default function MemberDashboard() {
         mobile: formData.mobile
       });
       setIsEditModalOpen(false);
-      window.location.reload(); 
+      window.location.reload();
     } catch (error) {
       console.error("Update failed:", error);
     } finally {
@@ -101,11 +104,11 @@ export default function MemberDashboard() {
   // --- HELPER: Plan Status ---
   const getPlanStatus = () => {
     if (userProfile?.membership?.status !== 'active' || !userProfile?.membership?.startDate) return null;
-    
-    const start = userProfile.membership.startDate instanceof Timestamp 
-      ? userProfile.membership.startDate.toDate() 
+
+    const start = userProfile.membership.startDate instanceof Timestamp
+      ? userProfile.membership.startDate.toDate()
       : new Date();
-    
+
     let daysToAdd = 30;
     const durationStr = userProfile.membership.planDuration || "1 Month";
     if (durationStr.includes("3")) daysToAdd = 90;
@@ -150,25 +153,28 @@ export default function MemberDashboard() {
 
   return (
     <div className="min-h-screen bg-yellow-50 text-gray-900 font-sans relative">
-      <Header title="MEMBER" />
+      <Header title="MEMBER">
+        {/* Add notification bell to header */}
+        <NotificationCenter />
+      </Header>
 
       <main className="max-w-6xl mx-auto p-6 space-y-8">
-        
+
         {/* Welcome Section */}
         <section>
           <h2 className="text-3xl font-bold text-gray-900">
             Welcome back, <span className="text-yellow-600">{userProfile?.displayName || "Athlete"}</span>!
           </h2>
           <p className="text-gray-600 mt-1">
-            {isActive 
-              ? "Your subscription is active. Keep pushing!" 
+            {isActive
+              ? "Your subscription is active. Keep pushing!"
               : "Your membership is inactive. Select a plan below to get started."}
           </p>
         </section>
 
         {/* 2-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
+
           {/* CARD 1: BMI & Stats */}
           <div className="bg-white p-6 rounded-xl border border-yellow-100 shadow-xl shadow-yellow-500/10 flex flex-col justify-between group">
             <div className="flex justify-between items-center mb-4">
@@ -201,7 +207,7 @@ export default function MemberDashboard() {
             {bmiData ? (
               <div className="relative pt-4">
                 <div className="h-3 w-full rounded-full bg-gradient-to-r from-blue-400 via-green-400 via-orange-400 to-red-500 shadow-inner"></div>
-                <div 
+                <div
                   className="absolute top-0 w-1 h-8 bg-black border-2 border-white shadow-md transition-all duration-500 ease-out rounded-full"
                   style={{ left: `${bmiData.percentage}%`, transform: 'translateX(-50%)' }}
                 ></div>
@@ -210,7 +216,7 @@ export default function MemberDashboard() {
                 </div>
               </div>
             ) : (
-               <div className="text-center text-sm text-gray-400 py-2">Add height/weight to see BMI</div>
+              <div className="text-center text-sm text-gray-400 py-2">Add height/weight to see BMI</div>
             )}
           </div>
 
@@ -218,20 +224,20 @@ export default function MemberDashboard() {
           <div className="bg-white p-6 rounded-xl border border-yellow-100 shadow-xl shadow-yellow-500/10 relative overflow-hidden flex flex-col justify-center">
             <div className="absolute top-0 right-0 w-24 h-24 bg-yellow-100 rounded-bl-full -mr-4 -mt-4 opacity-50"></div>
             <h3 className="text-lg font-bold text-gray-400 uppercase tracking-wider mb-2">Membership</h3>
-            
+
             {isActive ? (
               <>
                 <p className="text-4xl font-extrabold text-green-600">Active</p>
                 <p className="text-sm text-gray-500 mt-1 mb-4">{planStatus?.planName || "Standard Plan"}</p>
                 <div className="w-full bg-gray-100 rounded-full h-3">
-                  <div 
-                    className="bg-green-500 h-3 rounded-full transition-all duration-1000 shadow-sm shadow-green-500/30" 
+                  <div
+                    className="bg-green-500 h-3 rounded-full transition-all duration-1000 shadow-sm shadow-green-500/30"
                     style={{ width: `${planStatus?.progress}%` }}
                   ></div>
                 </div>
                 <div className="flex justify-between items-center mt-2">
-                   <p className="text-xs text-gray-400">Expires: {planStatus?.expiryDate.toLocaleDateString()}</p>
-                   <p className="text-sm font-bold text-gray-600">{planStatus?.daysLeft} days left</p>
+                  <p className="text-xs text-gray-400">Expires: {planStatus?.expiryDate.toLocaleDateString()}</p>
+                  <p className="text-sm font-bold text-gray-600">{planStatus?.daysLeft} days left</p>
                 </div>
               </>
             ) : (
@@ -252,7 +258,7 @@ export default function MemberDashboard() {
           <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
             <h3 className="text-lg font-bold text-gray-800">Recent Transactions</h3>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50 text-xs uppercase font-bold text-gray-500">
@@ -295,6 +301,19 @@ export default function MemberDashboard() {
           </div>
         </div>
 
+        {/* INVOICE AND DIET PLAN SECTIONS (Only if active membership) */}
+        {isActive && (
+          <div className="space-y-6">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="h-px bg-yellow-200 flex-1"></div>
+              <span className="text-yellow-700 font-bold text-sm tracking-widest uppercase">Member Resources</span>
+              <div className="h-px bg-yellow-200 flex-1"></div>
+            </div>
+            <InvoiceSection />
+            <DietPlanSection />
+          </div>
+        )}
+
         {/* PLANS SECTION (Only if inactive) */}
         {!isActive && (
           <div className="animate-fade-in-up">
@@ -322,21 +341,21 @@ export default function MemberDashboard() {
             <form onSubmit={handleSaveChanges} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-bold text-gray-700">Full Name</label>
-                <input type="text" value={formData.displayName} onChange={(e) => setFormData({...formData, displayName: e.target.value})} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
+                <input type="text" value={formData.displayName} onChange={(e) => setFormData({ ...formData, displayName: e.target.value })} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-bold text-gray-700">Height (cm)</label>
-                  <input type="number" value={formData.height} onChange={(e) => setFormData({...formData, height: e.target.value})} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
+                  <input type="number" value={formData.height} onChange={(e) => setFormData({ ...formData, height: e.target.value })} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-gray-700">Weight (kg)</label>
-                  <input type="number" value={formData.weight} onChange={(e) => setFormData({...formData, weight: e.target.value})} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
+                  <input type="number" value={formData.weight} onChange={(e) => setFormData({ ...formData, weight: e.target.value })} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700">Mobile</label>
-                <input type="tel" value={formData.mobile} onChange={(e) => setFormData({...formData, mobile: e.target.value})} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
+                <input type="tel" value={formData.mobile} onChange={(e) => setFormData({ ...formData, mobile: e.target.value })} className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:border-yellow-500 focus:ring-yellow-500" />
               </div>
               <div className="pt-2 flex gap-3">
                 <button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-50">Cancel</button>

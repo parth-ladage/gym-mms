@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Config Test</title>
+  <style>
+    body {
+      font-family: monospace;
+      padding: 20px;
+      background: #1a1a1a;
+      color: #0f0;
+    }
+    .error { color: #f00; }
+    .success { color: #0f0; }
+    .warning { color: #ff0; }
+    pre {
+      background: #000;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Firebase Configuration Test</h1>
+  <div id="output"></div>
+
+  <script type="module">
+    const output = document.getElementById('output');
+    
+    function log(message, type = 'info') {
+      const p = document.createElement('p');
+      p.className = type;
+      p.textContent = message;
+      output.appendChild(p);
+      console.log(message);
+    }
+
+    // Test environment variables
+    log('=== Environment Variables Test ===');
+    log(`VITE_FIREBASE_API_KEY: ${import.meta.env.VITE_FIREBASE_API_KEY ? 'PRESENT' : 'MISSING'}`, 
+        import.meta.env.VITE_FIREBASE_API_KEY ? 'success' : 'error');
+    log(`VITE_FIREBASE_PROJECT_ID: ${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'MISSING'}`,
+        import.meta.env.VITE_FIREBASE_PROJECT_ID ? 'success' : 'error');
+    log(`VITE_FIREBASE_AUTH_DOMAIN: ${import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'MISSING'}`,
+        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ? 'success' : 'error');
+    
+    log('\n=== Full Config ===');
+    const config = {
+      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+      appId: import.meta.env.VITE_FIREBASE_APP_ID
+    };
+    
+    output.appendChild(document.createElement('pre')).textContent = JSON.stringify(config, null, 2);
+    
+    // Try to initialize Firebase
+    log('\n=== Firebase Initialization Test ===');
+    import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js')
+      .then(({ initializeApp }) => {
+        log('Firebase SDK loaded successfully', 'success');
+        try {
+          const app = initializeApp(config);
+          log('✅ Firebase initialized successfully!', 'success');
+          log(`App name: ${app.name}`, 'success');
+        } catch (error) {
+          log(`❌ Firebase initialization failed: ${error.message}`, 'error');
+          log(`Error code: ${error.code}`, 'error');
+        }
+      })
+      .catch(err => {
+        log(`Failed to load Firebase SDK: ${err.message}`, 'error');
+      });
+  </script>
+</body>
+</html>

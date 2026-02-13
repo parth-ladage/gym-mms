@@ -1,11 +1,5 @@
-import { 
-  LayoutDashboard, 
-  Users, 
-  CreditCard, 
-  Settings, 
-  LogOut 
-} from "lucide-react"; // You might need to install lucide-react or use text labels
-import { useAuth } from "../../context/AuthContext";
+// src/components/admin/Sidebar.tsx
+import { LayoutDashboard, CreditCard, Users, Calendar, MessageSquare, Layout } from 'lucide-react';
 
 interface SidebarProps {
   activeTab: string;
@@ -13,52 +7,45 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
-  const { logout } = useAuth();
-
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
-    { id: "members", label: "Members", icon: <Users size={20} /> },
-    { id: "plans", label: "Plans", icon: <CreditCard size={20} /> },
-    { id: "payments", label: "Payments", icon: <Settings size={20} /> }, // Using generic icon if lucide not installed
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'plans', label: 'Plans', icon: CreditCard },
+    { id: 'members', label: 'Members', icon: Users },
+    { id: 'expiry', label: 'Expiry & Messages', icon: Calendar },
+    { id: 'content', label: 'Content Manager', icon: Layout },
   ];
 
   return (
-    <div className="w-64 bg-white border-r border-yellow-200 min-h-screen flex flex-col shadow-xl shadow-yellow-500/5">
-      {/* Brand */}
-      <div className="p-6 border-b border-yellow-100 flex items-center gap-2">
-         <h1 className="text-2xl font-extrabold tracking-tighter text-gray-900">
-          M+ <span className="text-yellow-600">ADMIN</span>
-        </h1>
+    <aside className="w-64 bg-gray-900 text-white flex flex-col shadow-xl">
+      {/* Logo/Title */}
+      <div className="p-6 border-b border-gray-700">
+        <h2 className="text-2xl font-extrabold tracking-tight">Admin Panel</h2>
       </div>
 
-      {/* Menu */}
+      {/* Navigation */}
       <nav className="flex-1 p-4 space-y-2">
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setActiveTab(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-all ${
-              activeTab === item.id
-                ? "bg-yellow-500 text-black shadow-md shadow-yellow-500/20"
-                : "text-gray-500 hover:bg-yellow-50 hover:text-yellow-600"
-            }`}
-          >
-            {item.icon}
-            {item.label}
-          </button>
-        ))}
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${activeTab === item.id
+                  ? 'bg-yellow-500 text-black shadow-lg'
+                  : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
-      {/* Logout */}
-      <div className="p-4 border-t border-yellow-100">
-        <button
-          onClick={() => logout()}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-red-500 hover:bg-red-50 transition-colors"
-        >
-          <LogOut size={20} />
-          Sign Out
-        </button>
+      {/* Footer */}
+      <div className="p-4 border-t border-gray-700 text-xs text-gray-400 text-center">
+        © 2026 M+ Gym
       </div>
-    </div>
+    </aside>
   );
 }

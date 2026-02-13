@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { useAuth } from "../context/AuthContext";
 
 export default function Onboarding() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   // 1. Updated state to include fullName
   const [formData, setFormData] = useState({
@@ -16,19 +14,33 @@ export default function Onboarding() {
     mobile: "",
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user) {
+      setError("No user logged in. Please sign up first.");
+      return;
+    }
 
+    setError("");
     setLoading(true);
 
     try {
+      console.log("💾 Attempting to save user profile for UID:", user.uid);
+      console.log("📝 Profile data:", {
+        email: user.email,
+        displayName: formData.fullName,
+        height: formData.height,
+        weight: formData.weight,
+        mobile: formData.mobile,
+      });
+
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email,
         // 2. Save the entered Name (fallback to Auth name if empty)
-        displayName: formData.fullName || user.displayName || "", 
+        displayName: formData.fullName || user.displayName || "",
         photoURL: user.photoURL || "",
         role: "member",
         onboardingComplete: true,
@@ -38,11 +50,25 @@ export default function Onboarding() {
         createdAt: serverTimestamp(),
       });
 
-      window.location.href = "/member"; 
-      
-    } catch (error) {
-      console.error("Error saving profile:", error);
-      alert("Failed to save profile.");
+      console.log("✅ Profile saved successfully!");
+      console.log("➡️ Redirecting to member dashboard...");
+      window.location.href = "/member";
+
+    } catch (error: any) {
+      console.error("❌ Error saving profile:", error);
+      console.error("Error Code:", error.code);
+      console.error("Error Message:", error.message);
+
+      // Enhanced error handling
+      if (error.code === "permission-denied") {
+        setError("Permission denied. Please check Firestore security rules.");
+        console.error("⚠️ FIRESTORE CONFIG: Security rules are blocking this write operation!");
+        console.error("💡 TIP: Check Firebase Console > Firestore Database > Rules");
+      } else if (error.code === "unavailable") {
+        setError("Database unavailable. Please check your internet connection.");
+      } else {
+        setError(`Failed to save profile: ${error.message}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -51,7 +77,7 @@ export default function Onboarding() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-yellow-50 px-4 text-gray-900">
       <div className="w-full max-w-lg space-y-6 rounded-xl bg-white p-8 shadow-xl shadow-yellow-500/40 border border-yellow-200">
-        
+
         <div className="text-center">
           <h2 className="text-3xl font-extrabold tracking-tight text-gray-900">Complete Your Profile</h2>
           <p className="mt-2 text-gray-600">
@@ -60,7 +86,7 @@ export default function Onboarding() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6 mt-6">
-          
+
           {/* 3. NEW: Full Name Input */}
           <div>
             <label className="block text-sm font-bold text-gray-700">Full Name</label>
@@ -112,6 +138,12 @@ export default function Onboarding() {
               onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
             />
           </div>
+
+          {error && (
+            <div className="rounded-md bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"

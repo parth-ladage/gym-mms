@@ -22,22 +22,51 @@ export default function Login() {
 
     try {
       if (isLogin) {
+        console.log("🔐 Attempting sign in with email:", email);
         await signInWithEmailAndPassword(auth, email, password);
+        console.log("✅ Sign in successful!");
         navigate(from, { replace: true });
       } else {
-        await createUserWithEmailAndPassword(auth, email, password);
+        console.log("📝 Attempting sign up with email:", email);
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        console.log("✅ Sign up successful! User ID:", userCredential.user.uid);
+        console.log("➡️ Redirecting to onboarding...");
         navigate("/onboarding", { replace: true });
       }
     } catch (err: any) {
-      console.error(err);
-      if (err.code === "auth/invalid-credential") {
-        setError("Invalid email or password.");
-      } else if (err.code === "auth/email-already-in-use") {
-        setError("This email is already registered.");
-      } else if (err.code === "auth/weak-password") {
-        setError("Password should be at least 6 characters.");
-      } else {
-        setError("Failed to sign in. Please try again.");
+      console.error("❌ Authentication Error:", err);
+      console.error("Error Code:", err.code);
+      console.error("Error Message:", err.message);
+
+      // Enhanced error handling with more specific messages
+      switch (err.code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          setError("Invalid email or password.");
+          break;
+        case "auth/email-already-in-use":
+          setError("This email is already registered. Please sign in instead.");
+          break;
+        case "auth/weak-password":
+          setError("Password should be at least 6 characters.");
+          break;
+        case "auth/invalid-email":
+          setError("Please enter a valid email address.");
+          break;
+        case "auth/operation-not-allowed":
+          setError("Email/password sign-up is not enabled. Please contact support.");
+          console.error("⚠️ FIREBASE CONFIG: Email/Password authentication is not enabled in Firebase Console!");
+          break;
+        case "auth/network-request-failed":
+          setError("Network error. Please check your internet connection.");
+          break;
+        case "auth/too-many-requests":
+          setError("Too many failed attempts. Please try again later.");
+          break;
+        default:
+          setError(`Failed to ${isLogin ? 'sign in' : 'sign up'}. Error: ${err.message}`);
+          console.error("⚠️ Unexpected error. Check Firebase configuration and console logs.");
       }
     } finally {
       setLoading(false);
@@ -51,7 +80,7 @@ export default function Login() {
          - border-yellow-200 (Subtle yellow border to match)
       */}
       <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-8 shadow-xl shadow-yellow-500/40 border border-yellow-200">
-        
+
         <div className="text-center">
           <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-gray-900">
             {isLogin ? "Welcome Back" : "Join the Gym"}

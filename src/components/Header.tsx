@@ -3,9 +3,10 @@ import Logo from "../assets/logo.jpeg";
 
 interface HeaderProps {
   title: string; // "MEMBER" or "ADMIN"
+  children?: React.ReactNode;
 }
 
-export default function Header({ title }: HeaderProps) {
+export default function Header({ title, children }: HeaderProps) {
   const { userProfile, logout } = useAuth();
 
   return (
@@ -20,6 +21,7 @@ export default function Header({ title }: HeaderProps) {
 
       {/* User Info & Logout */}
       <div className="flex items-center gap-4">
+        {children}
         <span className="text-sm font-medium text-gray-600 hidden sm:block">
           {userProfile?.displayName}
         </span>
